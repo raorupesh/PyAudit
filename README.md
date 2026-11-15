@@ -154,3 +154,7 @@ pytest
   threshold/min-score fields — the web form's own fields take precedence there
 - `pyaudit scan <github-url>` only supports the default branch, not
   `/tree/<branch>` URLs or private repos (no auth token support yet)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
