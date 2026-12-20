@@ -1,0 +1,26 @@
+flowchart TB
+  subgraph dev["Developer workstation"]
+    direction TB
+    venv["Python 3.10+ virtualenv<br/>pip install -e . (or pip install pyaudit)"]
+    clip["pyaudit CLI"]
+    webui["pyaudit web<br/>Flask dev server · 127.0.0.1:8765"]
+    br["Browser"]
+    venv --> clip
+    venv --> webui
+    br -- "HTTP (loopback only)" --> webui
+  end
+  subgraph ci["CI runner (ubuntu-latest)"]
+    direction TB
+    act["actions/setup-python<br/>pip install -e ."]
+    gatec["pyaudit scan --ci"]
+    art[("Build artifact<br/>pyaudit-report.html")]
+    act --> gatec --> art
+  end
+  subgraph ext["Internet services"]
+    ghx["GitHub API / archives"]
+    pypi["PyPI (packages)<br/>PyPI advisories + OSV"]
+  end
+  clip -.-> ghx
+  webui -.-> ghx
+  clip -.-> pypi
+  gatec -.-> pypi

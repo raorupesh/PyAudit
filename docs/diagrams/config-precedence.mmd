@@ -1,0 +1,10 @@
+flowchart TD
+  q{"Flag passed on<br/>the command line?"}
+  q -- yes --> flag["Use the CLI flag"]:::win
+  q -- no --> t{".pyaudit.toml at the target's<br/>root sets the field?"}
+  t -- yes --> toml["Use the .pyaudit.toml value"]:::win
+  t -- "no, or file missing / malformed" --> def["Use the built-in default<br/>complexity 10 · coverage 80 · min-score 70"]:::win
+  ig["Ignore list = built-in names<br/>(venv, .git, build, dist, ...)<br/>∪ [pyaudit.ignore].paths"]:::note
+
+  classDef win fill:#EEF2FF,stroke:#6366F1,stroke-width:2px,color:#1E1B4B
+  classDef note fill:#FEF9C3,stroke:#CA8A04,color:#713F12

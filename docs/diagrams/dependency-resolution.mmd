@@ -1,0 +1,17 @@
+flowchart TD
+  a{"requirements.txt or<br/>requirements/base.txt?"}
+  a -- yes --> run["Run pip-audit -r &lt;file&gt; -f json"]
+  a -- no --> b{"pyproject.toml with<br/>[project].dependencies?"}
+  b -- yes --> tmp["Write deps to a temporary<br/>requirements file"]
+  b -- no --> c{"pyproject.toml with<br/>[tool.poetry.dependencies]?"}
+  c -- "yes (^ / ~ ranges scanned unpinned)" --> tmp
+  c -- no --> d{"Pipfile with [packages]?"}
+  d -- yes --> tmp
+  d -- no --> skip["DependencyResult(scanned=False, reason=…)<br/>reported as skipped with the reason,<br/>no score penalty"]:::warn
+  tmp --> run
+  run --> ok{"pip-audit produced a<br/>report within 120 s?<br/>(exit code ignored: 1 = vulns found)"}
+  ok -- "yes" --> res["List of VulnerablePackage<br/>−5 health points each"]:::good
+  ok -- "timeout · OSError · empty output (e.g. offline)<br/>· JSON without a dependencies list" --> skip
+
+  classDef good fill:#ECFDF5,stroke:#059669,color:#064E3B
+  classDef warn fill:#FFF7ED,stroke:#EA580C,color:#7C2D12

@@ -1,0 +1,66 @@
+name: Bug report
+description: Something PyAudit did wrong (wrong finding, wrong score, crash, UI problem)
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Security vulnerabilities:** please use private reporting instead (see SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the exact command or web UI inputs.
+      placeholder: "pyaudit scan ./myproj --output report.json"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Complexity audit
+        - Static analysis audit
+        - Dead code audit
+        - Security audit
+        - Dependency audit
+        - Coverage audit
+        - Health score / CI gate
+        - compare
+        - HTML / JSON report
+        - Web UI
+        - GitHub URL scanning
+        - .pyaudit.toml config
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (see Test Plan §10)
+      options:
+        - Critical (wrong gate result or security flaw)
+        - High (an audit silently returns nothing)
+        - Medium (misleading output, workaround exists)
+        - Low (cosmetic)
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: Terminal output or the part of report.json. Remove anything private.
+      render: shell
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "PyAudit 0.1.0 · Python 3.12.4 · Windows 11"
+    validations:
+      required: true

@@ -1,0 +1,18 @@
+flowchart LR
+  P["<b>1 · Planning</b><br/>Project Charter<br/>Risk register"]:::phase
+  R["<b>2 · Requirements</b><br/>BRD<br/>SRS · use cases"]:::phase
+  D["<b>3 · Design</b><br/>Architecture<br/>Detailed design · ADRs"]:::phase
+  I["<b>4 · Implementation</b><br/>Development guide<br/>CONTRIBUTING · PR template"]:::phase
+  T["<b>5 · Testing</b><br/>Test plan<br/>Traceability matrix"]:::phase
+  DE["<b>6 · Release</b><br/>CI/CD pipeline<br/>Release process · CHANGELOG"]:::phase
+  O["<b>7 · Operations</b><br/>Operations guide<br/>Roadmap · issue templates"]:::phase
+  S["<b>Security (all phases)</b><br/>Threat model · SECURITY.md<br/>Self-audit quality gate"]:::sec
+
+  P --> R --> D --> I --> T --> DE --> O
+  O -. "feedback: bugs, feature requests, score regressions" .-> R
+  S -.- D
+  S -.- T
+  S -.- O
+
+  classDef phase fill:#EEF2FF,stroke:#6366F1,stroke-width:2px,color:#1E1B4B
+  classDef sec fill:#FEF2F2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D

@@ -1,0 +1,37 @@
+sequenceDiagram
+  autonumber
+  actor U as Browser
+  participant F as Flask routes
+  participant P as _prepare_scan_target
+  participant J as Job thread
+  participant R as runner.run_audit
+  participant S as In-memory stores (jobs, scans)
+
+  U->>F: POST /scan (path | GitHub URL | archive | snippet, thresholds)
+  F->>P: normalise input to a project directory
+  alt invalid input
+    P-->>F: ValueError
+    F-->>U: 400 {error}
+  end
+  P-->>F: target directory
+  F->>S: jobs[job_id] = {status: running, stage: queued}
+  F->>J: start daemon thread
+  F-->>U: 200 {job_id}
+  par background scan
+    J->>R: run_audit(..., on_stage=callback)
+    R-->>S: on_stage(name) updates jobs[job_id].stage
+    R-->>J: AuditResults, warnings
+    J->>S: scans[scan_id] = ScanRecord, job → done
+  and browser polling
+    loop until status is done or error
+      U->>F: GET /scan/{job_id}/status
+      F->>S: read job
+      F-->>U: {status, stage, scan_id?}
+    end
+  end
+  U->>F: GET /report/{scan_id}
+  F-->>U: rendered report (same template as CLI HTML)
+  opt download
+    U->>F: GET /report/{scan_id}/download/{html|json}
+    F-->>U: attachment
+  end

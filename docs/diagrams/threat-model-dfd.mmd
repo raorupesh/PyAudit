@@ -1,0 +1,40 @@
+flowchart TB
+  user(["Local user<br/>(terminal or browser)"])
+
+  subgraph TB3["Trust boundary: untrusted input"]
+    direction LR
+    upl["Uploaded archive / snippet"]:::untrusted
+    repo["Public GitHub repo"]:::untrusted
+  end
+
+  subgraph TB1["Trust boundary: user's machine"]
+    subgraph TB2["Trust boundary: PyAudit process"]
+      direction LR
+      cli["CLI"]
+      web["Flask web UI<br/>no authentication ·<br/>Host + Origin checks · autoescape"]:::risk
+      core["Runner + auditors"]
+      mem[("In-memory<br/>scans / jobs")]
+    end
+    fsys[("Local filesystem<br/>temp dirs")]
+    sub["Subprocesses<br/>pylint · bandit · pip-audit<br/>coverage + pytest"]
+    tests["Target project's own tests<br/>ARBITRARY CODE"]:::risk
+  end
+
+  net["Vulnerability DBs<br/>(HTTPS)"]
+
+  user -- "argv" --> cli
+  user -- "HTTP form (loopback)" --> web
+  evil["Other websites in<br/>the user's browser"]:::untrusted
+  evil -. "cross-site POST /<br/>DNS rebinding: 403" .-> web
+  upl -- "zip / tar / .py" --> web
+  repo -- "HTTPS archive" --> core
+  cli --> core
+  web --> core
+  core --> mem
+  core -- "extract: path, link, size<br/>and entry-count checks" --> fsys
+  core --> sub
+  sub -- "coverage audit executes<br/>(local folders only; remote<br/>sources need explicit opt-in)" --> tests
+  sub -- "pip-audit" --> net
+
+  classDef untrusted fill:#FFF7ED,stroke:#EA580C,stroke-width:2px,color:#7C2D12
+  classDef risk fill:#FEF2F2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D

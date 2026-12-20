@@ -1,6 +1,12 @@
 # PyAudit — Automated Python Code Quality Reporter
 
+[![CI](https://github.com/raorupesh/PyAudit/actions/workflows/ci.yml/badge.svg)](https://github.com/raorupesh/PyAudit/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 One command. Six audits. One prioritized report (terminal, HTML, JSON, or a browser).
+
+![PyAudit HTML report](docs/images/screenshots/html-report.png)
 
 ```bash
 pip install -e .
@@ -48,7 +54,7 @@ pyaudit web
 
 The spec named `safety` for the dependency audit. I used **`pip-audit`** instead —
 `safety`'s current CLI increasingly pushes users toward a paid/login-gated flow,
-which conflicts with the "no API keys, zero cost" goal. `pip-audit` is MIT-licensed,
+which conflicts with the "no API keys, zero cost" goal. `pip-audit` is Apache-2.0-licensed,
 maintained by PyPA, needs no account, and queries the same class of vulnerability
 databases (OSV + PyPI advisories). Swap it back to `safety` in
 `pyaudit/audit/dependencies.py` if you'd rather match the spec verbatim.
@@ -72,8 +78,10 @@ nothing extra to install by hand.
 # Terminal output only
 pyaudit scan ./your-project
 
-# Scan a public GitHub repo directly — no local clone needed
+# Scan a public GitHub repo directly — no local clone needed.
+# Its test suite is NOT run (that would execute downloaded code) unless you opt in:
 pyaudit scan https://github.com/psf/requests
+pyaudit scan https://github.com/psf/requests --allow-untrusted-tests
 
 # Tune thresholds
 pyaudit scan ./your-project --complexity-threshold 8 --coverage-target 90
@@ -121,12 +129,14 @@ See this repo's own [`.pyaudit.toml`](.pyaudit.toml) for a real example — it
 excludes `tests/fixtures/`, which is deliberately bad code used by the test
 suite, from PyAudit's own self-audit.
 
-The web UI is meant for local/dev use: it binds to `127.0.0.1` by default and
-scans run with full filesystem access (including executing the target
-project's own test suite for the coverage audit), so don't expose it to an
-untrusted network without adding authentication in front of it. Each scan run
-through the web UI can be viewed in-browser or downloaded as HTML/JSON, and a
-per-session history of past scans is listed on the home page.
+The web UI is meant for local/dev use. It binds to `127.0.0.1` by default,
+rejects cross-site and DNS-rebinding requests, never runs the tests of GitHub
+URLs, uploads or pasted code, deletes those temporary copies after each scan, and
+limits uploads to 100 MB. Scans of a local folder still have full filesystem access
+and run that project's own test suite for the coverage audit, so don't expose the
+UI to a network without adding authentication in front of it. See
+[SECURITY.md](SECURITY.md). Each scan can be viewed in-browser or downloaded as
+HTML/JSON, and the last 50 scans of the session are listed on the home page.
 
 ## Run tests
 
@@ -154,6 +164,25 @@ pytest
   threshold/min-score fields — the web form's own fields take precedence there
 - `pyaudit scan <github-url>` only supports the default branch, not
   `/tree/<branch>` URLs or private repos (no auth token support yet)
+
+## Documentation
+
+PyAudit is documented across the full SDLC. Start at the **[documentation index](docs/README.md)**.
+
+| | |
+|---|---|
+| **Requirements** | [Business Requirements (BRD)](docs/02-requirements/BRD.md) · [Software Requirements (SRS)](docs/02-requirements/SRS.md) |
+| **Design** | [Architecture](docs/03-design/ARCHITECTURE.md) · [Detailed Design](docs/03-design/DETAILED_DESIGN.md) · [ADRs](docs/03-design/adr/README.md) |
+| **Build & test** | [Development Guide](docs/04-development/DEVELOPMENT_GUIDE.md) · [Test Plan & traceability](docs/05-testing/TEST_PLAN.md) |
+| **Ship & run** | [Release & CI/CD](docs/06-release/RELEASE_PROCESS.md) · [Operations Guide](docs/07-operations/OPERATIONS_GUIDE.md) · [CHANGELOG](CHANGELOG.md) |
+| **Security** | [Threat Model](docs/08-security/THREAT_MODEL.md) · [Security Policy](SECURITY.md) |
+| **Planning** | [Project Charter](docs/01-planning/PROJECT_CHARTER.md) · [Roadmap & known issues](docs/09-maintenance/ROADMAP.md) |
+
+![Architecture](docs/images/component-architecture.png)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

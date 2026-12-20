@@ -1,0 +1,18 @@
+stateDiagram-v2
+  [*] --> queued: POST /scan accepted
+  queued --> complexity: thread starts
+  complexity --> static
+  static --> deadcode
+  deadcode --> security
+  security --> dependencies
+  dependencies --> coverage
+  coverage --> done: results stored as ScanRecord
+  queued --> error: unexpected exception
+  complexity --> error
+  coverage --> error
+  done --> [*]
+  error --> [*]
+  note right of complexity
+    A single module failing does NOT move the job to error.
+    The runner records a ModuleWarning and continues.
+  end note

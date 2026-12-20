@@ -1,0 +1,30 @@
+flowchart TB
+  subgraph asis["AS-IS · six tools, six workflows"]
+    direction LR
+    d1(["Developer"]):::person
+    r["radon"]
+    p["pylint"]
+    v["vulture"]
+    b["bandit"]
+    pa["pip-audit"]
+    c["coverage + pytest"]
+    m["Manual triage<br/>6 output formats · no shared priority<br/>no single pass/fail signal"]:::pain
+    d1 --> r & p & v & b & pa & c
+    r & p & v & b & pa & c --> m
+  end
+
+  subgraph tobe["TO-BE · one command, one report"]
+    direction LR
+    d2(["Developer / CI"]):::person
+    cmd["pyaudit scan &lt;path | GitHub URL&gt;<br/>or pyaudit web"]:::core
+    out["One prioritised report<br/>0–100 health score + grade<br/>HTML · JSON · terminal"]:::good
+    gate["CI gate: exit 1 below --min-score<br/>pyaudit compare: regression check"]:::good
+    d2 --> cmd --> out --> gate
+  end
+
+  asis ~~~ tobe
+
+  classDef person fill:#1E1B4B,stroke:#1E1B4B,color:#FFFFFF
+  classDef core fill:#6366F1,stroke:#4338CA,color:#FFFFFF
+  classDef pain fill:#FEF2F2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D
+  classDef good fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B

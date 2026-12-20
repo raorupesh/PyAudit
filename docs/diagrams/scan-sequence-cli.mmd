@@ -1,0 +1,44 @@
+sequenceDiagram
+  autonumber
+  actor U as Developer / CI
+  participant CLI as cli.scan
+  participant FS as fsutils
+  participant CFG as config
+  participant R as runner.run_audit
+  participant A as Audit modules (x6)
+  participant SC as scorer
+  participant REP as report (HTML/JSON)
+
+  U->>CLI: pyaudit scan <path | github-url> [flags]
+  alt target is a GitHub URL
+    CLI->>FS: resolve_github_url(url)
+    FS->>FS: GitHub API → default branch, download .zip
+    FS->>FS: extract_archive() with path-traversal guard
+    FS-->>CLI: project_dir, temp_root
+  else local directory
+    CLI->>CLI: validate directory exists
+  end
+  CLI->>CFG: load_config(target)
+  CFG-->>CLI: PyAuditConfig (or defaults)
+  Note over CLI: effective value = CLI flag ▸ .pyaudit.toml ▸ built-in default
+  CLI->>R: run_audit(target, threshold, skip_coverage, ignore_dirs)
+  loop complexity, static, deadcode, security, dependencies, coverage
+    R->>A: analyze_*(root)
+    alt module succeeds
+      A-->>R: typed result
+    else module raises
+      R->>R: record ModuleWarning, use empty result
+    end
+  end
+  R-->>CLI: AuditResults, warnings
+  CLI->>SC: calculate_health_score(results, coverage_target)
+  SC-->>CLI: score 0..100
+  CLI-->>U: Rich terminal summary
+  opt --output given
+    CLI->>REP: generate_html() or results_to_dict()
+    REP-->>U: report.html / report.json
+  end
+  opt --ci and score < min-score
+    CLI-->>U: exit code 1 (gate failed)
+  end
+  CLI->>FS: remove temp dir (GitHub scans)

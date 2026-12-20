@@ -1,0 +1,55 @@
+flowchart TB
+  subgraph L1["Presentation layer"]
+    cli["<b>cli.py</b><br/>Typer CLI<br/>scan · compare · web"]
+    web["<b>web/app.py</b><br/>Flask app<br/>background scan jobs"]
+  end
+
+  subgraph L2["Core layer"]
+    cfg["<b>config.py</b><br/>.pyaudit.toml loader"]
+    fs["<b>fsutils.py</b><br/>file walk · ignore rules<br/>GitHub fetch · safe extraction"]
+    run["<b>runner.py</b><br/>fault-isolated orchestrator"]
+    sc["<b>scorer.py</b><br/>health score + letter grade"]
+    mdl[["<b>models.py</b><br/>typed result dataclasses"]]
+  end
+
+  subgraph L3["Audit layer · pyaudit/audit"]
+    cx["complexity.py"]
+    st["static.py"]
+    dc["deadcode.py"]
+    se["security.py"]
+    dp["dependencies.py"]
+    cv["coverage.py"]
+  end
+
+  subgraph L4["Analysis engines (third-party)"]
+    radon["radon<br/><i>in-process</i>"]:::inproc
+    vult["vulture<br/><i>in-process</i>"]:::inproc
+    pyl["pylint<br/><i>subprocess</i>"]:::subproc
+    ban["bandit<br/><i>subprocess</i>"]:::subproc
+    pipa["pip-audit<br/><i>subprocess</i>"]:::subproc
+    covpy["coverage.py + pytest<br/><i>subprocess</i>"]:::subproc
+  end
+
+  subgraph L5["Reporting layer · pyaudit/report"]
+    gen["<b>generator.py</b><br/>Jinja2 HTML report"]
+    ser["<b>serialize.py</b><br/>JSON report"]
+    tpl[("templates/*.j2")]
+  end
+
+  L1 == "1 · resolve target + config" ==> cfg
+  L1 ==> fs
+  L1 == "2 · run_audit()" ==> run
+  run -- "calls each module,<br/>isolating failures" --> L3
+  cx --> radon
+  dc --> vult
+  st --> pyl
+  se --> ban
+  dp --> pipa
+  cv --> covpy
+  run -. "AuditResults" .-> mdl
+  L1 == "3 · score" ==> sc
+  L1 == "4 · render" ==> L5
+  gen --> tpl
+
+  classDef inproc fill:#ECFDF5,stroke:#059669,color:#064E3B
+  classDef subproc fill:#FFF7ED,stroke:#EA580C,color:#7C2D12

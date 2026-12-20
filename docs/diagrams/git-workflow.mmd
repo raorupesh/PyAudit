@@ -1,0 +1,19 @@
+---
+config:
+  gitGraph:
+    mainBranchName: main
+---
+gitGraph
+  commit id: "v0.1.0" tag: "v0.1.0"
+  branch feature/branch-urls
+  checkout feature/branch-urls
+  commit id: "parse /tree/branch"
+  commit id: "tests + docs"
+  checkout main
+  branch fix/web-temp-cleanup
+  checkout fix/web-temp-cleanup
+  commit id: "clean temp dirs"
+  checkout main
+  merge fix/web-temp-cleanup id: "PR: fix (CI green)"
+  merge feature/branch-urls id: "PR: feature (CI green)"
+  commit id: "release" tag: "v0.2.0"

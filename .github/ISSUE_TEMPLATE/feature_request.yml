@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a new audit, option, output format or improvement
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that PyAudit doesn't support today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should PyAudit do? Example commands or output help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - label: Changes the health score for existing users (needs an ADR)
+        - label: Changes CLI flags, exit codes or JSON keys (versioning impact)
+        - label: I'm willing to open a PR for this

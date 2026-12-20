@@ -1,0 +1,107 @@
+classDiagram
+  direction LR
+  class AuditResults {
+    +ComplexityResult complexity
+    +StaticResult static
+    +DeadCodeResult deadcode
+    +SecurityResult security
+    +DependencyResult dependencies
+    +CoverageResult coverage
+  }
+  class ComplexityResult {
+    +list~FunctionComplexity~ functions
+    +list~FileMaintainability~ files
+    +high_count() int
+    +average_complexity() float
+  }
+  class FunctionComplexity {
+    +str file
+    +str name
+    +int lineno
+    +int complexity
+    +Risk risk
+  }
+  class FileMaintainability {
+    +str file
+    +float maintainability_index
+  }
+  class Risk {
+    <<enumeration>>
+    LOW
+    MEDIUM
+    HIGH
+  }
+  class StaticResult {
+    +list~StaticIssue~ issues
+    +error_count() int
+    +warning_count() int
+  }
+  class StaticIssue {
+    +str file
+    +int line
+    +str symbol
+    +str message
+    +str category
+  }
+  class DeadCodeResult {
+    +list~DeadCodeItem~ items
+    +int total_lines
+    +dead_ratio() float
+  }
+  class DeadCodeItem {
+    +str file
+    +str name
+    +str type
+    +int confidence
+    +int size
+  }
+  class SecurityResult {
+    +list~SecurityIssue~ issues
+    +high_count() int
+    +medium_count() int
+  }
+  class SecurityIssue {
+    +str file
+    +int line
+    +str severity
+    +str test_id
+    +str issue
+  }
+  class DependencyResult {
+    +bool scanned
+    +str source_file
+    +list~VulnerablePackage~ vulnerable
+    +vulnerable_count() int
+  }
+  class VulnerablePackage {
+    +str name
+    +str installed_version
+    +str vulnerability_id
+    +list fix_versions
+  }
+  class CoverageResult {
+    +bool available
+    +str reason
+    +float overall_pct
+    +list~FileCoverage~ files
+  }
+  class FileCoverage {
+    +str file
+    +float percent_covered
+    +list missing_lines
+  }
+
+  AuditResults *-- ComplexityResult
+  AuditResults *-- StaticResult
+  AuditResults *-- DeadCodeResult
+  AuditResults *-- SecurityResult
+  AuditResults *-- DependencyResult
+  AuditResults *-- CoverageResult
+  ComplexityResult *-- "0..*" FunctionComplexity
+  ComplexityResult *-- "0..*" FileMaintainability
+  FunctionComplexity --> Risk
+  StaticResult *-- "0..*" StaticIssue
+  DeadCodeResult *-- "0..*" DeadCodeItem
+  SecurityResult *-- "0..*" SecurityIssue
+  DependencyResult *-- "0..*" VulnerablePackage
+  CoverageResult *-- "0..*" FileCoverage

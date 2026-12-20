@@ -1,0 +1,25 @@
+flowchart LR
+  trig(["push to main<br/>or pull request"]):::trig
+  subgraph test["Job: test (matrix)"]
+    direction TB
+    t310["Python 3.10<br/>pip install -e . · pytest"]
+    t311["Python 3.11<br/>pip install -e . · pytest"]
+    t312["Python 3.12<br/>pip install -e . · pytest"]
+  end
+  subgraph gate["Job: self-audit (needs: test)"]
+    direction TB
+    sa["pyaudit scan . --skip-coverage<br/>--ci --min-score 75"]
+    up["Upload pyaudit-report.html<br/>as build artifact (always)"]
+    sa --> up
+  end
+  pass(["Merge allowed"]):::good
+  fail(["Build fails:<br/>tests red or score below 75"]):::bad
+
+  trig --> test --> gate
+  gate -- "score ≥ 75" --> pass
+  test -- "any test fails" --> fail
+  gate -- "score below 75" --> fail
+
+  classDef trig fill:#1E1B4B,color:#fff,stroke:#1E1B4B
+  classDef good fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
+  classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D

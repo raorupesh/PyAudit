@@ -1,0 +1,24 @@
+flowchart TB
+  dev(["<b>Developer</b><br/>runs scans locally"]):::person
+  lead(["<b>Tech lead / reviewer</b><br/>reads reports, sets gates"]):::person
+  ci(["<b>CI pipeline</b><br/>GitHub Actions or any CI"]):::actor
+
+  subgraph sys["PyAudit system boundary"]
+    pa["<b>PyAudit</b><br/>CLI + local web UI<br/>six audits · health score · reports"]:::core
+  end
+
+  target[("<b>Target Python project</b><br/>local folder, uploaded archive,<br/>pasted snippet")]:::ext
+  gh["<b>GitHub</b><br/>REST API + branch .zip archives"]:::ext
+  osv["<b>Vulnerability databases</b><br/>PyPI advisories + OSV<br/>(queried by pip-audit)"]:::ext
+
+  dev -- "pyaudit scan / pyaudit web" --> pa
+  ci -- "pyaudit scan --ci --min-score N" --> pa
+  pa -- "HTML / JSON report,<br/>pass-fail exit code" --> lead
+  pa -- "reads source,<br/>runs its test suite" --> target
+  pa -- "resolve default branch,<br/>download archive" --> gh
+  pa -- "dependency CVE lookup" --> osv
+
+  classDef person fill:#1E1B4B,stroke:#1E1B4B,color:#FFFFFF
+  classDef actor fill:#334155,stroke:#334155,color:#FFFFFF
+  classDef core fill:#6366F1,stroke:#4338CA,stroke-width:2px,color:#FFFFFF
+  classDef ext fill:#F1F5F9,stroke:#94A3B8,color:#0F172A

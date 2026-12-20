@@ -1,0 +1,15 @@
+flowchart LR
+  start(["Start at <b>100</b>"]):::ok
+  c["<b>Complexity</b><br/>− high-risk function ratio × 100<br/><i>cap 20</i>"]
+  s["<b>Static analysis</b><br/>− 5 per error, − 1 per warning<br/><i>cap 20</i>"]
+  d["<b>Dead code</b><br/>− dead-line ratio × 50<br/><i>cap 10</i>"]
+  sec["<b>Security</b><br/>− 10 per HIGH, − 3 per MEDIUM<br/><i>uncapped</i>"]:::crit
+  dep["<b>Dependencies</b><br/>− 5 per vulnerable package<br/><i>uncapped</i>"]:::crit
+  cov["<b>Coverage</b><br/>− 1 per 5 pts below target<br/><i>cap 15 · only if measured</i>"]
+  clamp{{"floor at 0"}}
+  g["<b>Grade</b><br/>A ≥ 90 · B ≥ 80 · C ≥ 70<br/>D ≥ 60 · F &lt; 60"]:::ok
+
+  start --> c --> s --> d --> sec --> dep --> cov --> clamp --> g
+
+  classDef ok fill:#ECFDF5,stroke:#059669,stroke-width:2px,color:#064E3B
+  classDef crit fill:#FEF2F2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D

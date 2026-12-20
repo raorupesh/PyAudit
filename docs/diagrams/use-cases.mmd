@@ -1,0 +1,23 @@
+flowchart LR
+  dev(["Developer"]):::person
+  lead(["Tech lead"]):::person
+  ci(["CI system"]):::actor
+
+  subgraph sys["PyAudit"]
+    uc1(["UC-01 Scan a local project"])
+    uc2(["UC-02 Scan a public GitHub repo"])
+    uc3(["UC-03 Scan via web UI<br/>(path / URL / upload / snippet)"])
+    uc4(["UC-04 Export HTML / JSON report"])
+    uc5(["UC-05 Enforce a quality gate"])
+    uc6(["UC-06 Compare two reports"])
+    uc7(["UC-07 Configure per project<br/>(.pyaudit.toml)"])
+  end
+
+  dev --> uc1 & uc2 & uc3 & uc4 & uc7
+  lead --> uc4 & uc6 & uc7
+  ci --> uc5 & uc6
+  uc5 -. includes .-> uc1
+  uc6 -. uses output of .-> uc4
+
+  classDef person fill:#1E1B4B,stroke:#1E1B4B,color:#FFFFFF
+  classDef actor fill:#334155,stroke:#334155,color:#FFFFFF
