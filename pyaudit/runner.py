@@ -29,6 +29,7 @@ def run_audit(
     root: Path,
     complexity_threshold: int = 10,
     skip_coverage: bool = False,
+    coverage_skip_reason: str = "skipped (--skip-coverage)",
     ignore_dirs: set[str] | None = None,
     on_stage: Callable[[str], None] | None = None,
 ) -> tuple[AuditResults, list[ModuleWarning]]:
@@ -41,7 +42,10 @@ def run_audit(
     config's `[pyaudit.ignore] paths`).
 
     `on_stage`, if given, is called with the name of each audit module right
-    before it runs (used by the web UI to show live scan progress)."""
+    before it runs (used by the web UI to show live scan progress).
+
+    `coverage_skip_reason` is shown to the user when `skip_coverage` is set,
+    so they can tell a requested skip from a safety skip of untrusted code."""
     warnings: list[ModuleWarning] = []
 
     def _safe(name, fn, empty):
@@ -71,7 +75,7 @@ def run_audit(
     if skip_coverage:
         if on_stage:
             on_stage("coverage")
-        coverage = CoverageResult(available=False, reason="skipped (--skip-coverage)")
+        coverage = CoverageResult(available=False, reason=coverage_skip_reason)
     else:
         coverage = _safe("coverage", lambda: analyze_coverage(root, ignore_dirs=ignore_dirs), CoverageResult())
 

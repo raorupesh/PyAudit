@@ -163,6 +163,7 @@ class DependencyResult:
     scanned: bool = False
     source_file: str | None = None
     vulnerable: list[VulnerablePackage] = field(default_factory=list)
+    reason: str = ""  # why scanned is False, shown to the user
 
     @property
     def vulnerable_count(self) -> int:

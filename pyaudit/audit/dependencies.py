@@ -103,6 +103,12 @@ def _find_manifest(root: Path) -> tuple[Path, list[str]] | None:
     return None
 
 
+def _failure_reason(stderr: str) -> str:
+    lines = [line.strip() for line in (stderr or "").splitlines() if line.strip()]
+    detail = lines[-1][:200] if lines else "no report produced"
+    return f"pip-audit failed: {detail}"
+
+
 def analyze_dependencies(root: Path, timeout: int = 120) -> DependencyResult:
     """Run pip-audit (PyPI advisory DB + OSV, no login or API key required)
     and return packages with known CVEs.
@@ -121,7 +127,7 @@ def analyze_dependencies(root: Path, timeout: int = 120) -> DependencyResult:
     else:
         manifest = _find_manifest(root)
         if manifest is None:
-            return DependencyResult(scanned=False)
+            return DependencyResult(scanned=False, reason="no dependency manifest found")
         manifest_path, dep_lines = manifest
         source_label = manifest_path.name
         with tempfile.NamedTemporaryFile(
@@ -130,6 +136,9 @@ def analyze_dependencies(root: Path, timeout: int = 120) -> DependencyResult:
             tmp.write("\n".join(dep_lines))
             temp_req_file = Path(tmp.name)
         req_file = temp_req_file
+
+    def not_scanned(reason: str) -> DependencyResult:
+        return DependencyResult(scanned=False, source_file=source_label, reason=reason)
 
     try:
         proc = subprocess.run(
@@ -143,16 +152,23 @@ def analyze_dependencies(root: Path, timeout: int = 120) -> DependencyResult:
             text=True,
             timeout=timeout,
         )
-    except (subprocess.TimeoutExpired, OSError):
-        return DependencyResult(scanned=False, source_file=source_label)
+    except subprocess.TimeoutExpired:
+        return not_scanned("pip-audit timed out")
+    except OSError as e:
+        return not_scanned(f"pip-audit could not start: {e}")
     finally:
         if temp_req_file is not None:
             temp_req_file.unlink(missing_ok=True)
 
+    # pip-audit exits 1 *with* JSON when it finds vulnerabilities, so the exit
+    # code alone means nothing. What matters is whether it produced a report:
+    # empty output (e.g. offline, resolver failure) must never read as "clean".
     try:
-        payload = json.loads(proc.stdout) if proc.stdout.strip() else {}
+        payload = json.loads(proc.stdout) if proc.stdout.strip() else None
     except json.JSONDecodeError:
-        return DependencyResult(scanned=False, source_file=source_label)
+        payload = None
+    if not isinstance(payload, dict) or not isinstance(payload.get("dependencies"), list):
+        return not_scanned(_failure_reason(proc.stderr))
 
     result = DependencyResult(scanned=True, source_file=source_label)
     for dep in payload.get("dependencies", []):

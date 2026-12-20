@@ -91,7 +91,8 @@
       </div>
       <label class="checkbox-row">
         <input type="checkbox" name="skip_coverage">
-        Skip test-suite coverage (faster; skips the audit that runs the target's own tests)
+        Skip test-suite coverage (faster; skips the audit that runs the target's own tests).
+        Always skipped for GitHub URLs, uploads and pasted code, so untrusted code is never executed.
       </label>
       <button type="submit" class="btn primary" id="scan-submit">Run scan</button>
     </form>

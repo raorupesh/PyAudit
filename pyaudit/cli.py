@@ -103,7 +103,8 @@ def _print_security(security) -> None:
 
 def _print_dependencies(dependencies) -> None:
     if not dependencies.scanned:
-        console.print("[yellow]⚠[/yellow] Dependency audit       skipped (no requirements.txt found)")
+        reason = dependencies.reason or "no dependency manifest found"
+        console.print(f"[yellow]⚠[/yellow] Dependency audit       skipped ({reason})")
         return
     console.print(f"[green]✓[/green] Dependency audit       {dependencies.vulnerable_count} vulnerable package(s)")
     for v in dependencies.vulnerable[:20]:
@@ -147,6 +148,7 @@ def scan(
     skip_coverage: bool = typer.Option(False, "--skip-coverage", help="Don't run the target's test suite under coverage (faster; skips the riskiest audit)."),
     ci: bool = typer.Option(False, "--ci", help="Exit with code 1 if the health score is below --min-score."),
     min_score: int = typer.Option(None, "--min-score", help="Minimum health score required when --ci is set. [default: 70, or .pyaudit.toml]"),
+    allow_untrusted_tests: bool = typer.Option(False, "--allow-untrusted-tests", help="For GitHub URLs: run the downloaded repo's test suite for the coverage audit. This executes that repo's code on this machine."),
 ) -> None:
     """Run a full code quality audit on PATH (a local directory or a GitHub repo URL).
 
@@ -160,6 +162,11 @@ def scan(
         effective_coverage_target = coverage_target if coverage_target is not None else (config.coverage_target or 80)
         effective_min_score = min_score if min_score is not None else (config.min_score or 70)
         effective_skip_coverage = skip_coverage or config.skip_coverage
+        coverage_skip_reason = "skipped (--skip-coverage)"
+        if temp_root is not None and not allow_untrusted_tests and not effective_skip_coverage:
+            # Downloaded code is untrusted: the coverage audit would execute its tests.
+            effective_skip_coverage = True
+            coverage_skip_reason = "skipped for remote repository; --allow-untrusted-tests runs its tests"
         ignore_dirs = fsutils.merge_ignore_dirs(config.ignore_paths)
 
         console.print(f"[bold]Scanning[/bold] {display_name}\n")
@@ -170,6 +177,7 @@ def scan(
             target,
             complexity_threshold=effective_complexity_threshold,
             skip_coverage=effective_skip_coverage,
+            coverage_skip_reason=coverage_skip_reason,
             ignore_dirs=ignore_dirs,
         )
         score = calculate_health_score(results, coverage_target=effective_coverage_target)
@@ -258,19 +266,25 @@ def web(
 ) -> None:
     """Launch a local web UI: run scans and browse reports from a browser instead of the CLI."""
     try:
-        from pyaudit.web.app import create_app
+        from pyaudit.web.app import LOOPBACK_HOSTS, create_app
     except ImportError:
         console.print("[red]The web UI requires Flask.[/red] Run `pip install -e .` to install it.")
         raise typer.Exit(code=1)
 
-    if host not in ("127.0.0.1", "localhost"):
+    if host in LOOPBACK_HOSTS:
+        allowed_hosts = LOOPBACK_HOSTS
+    else:
         console.print(
             "[yellow]⚠[/yellow] Binding to a non-localhost address exposes local filesystem "
             "scanning to your network — make sure that's intentional."
         )
+        # A wildcard bind is reachable under names we can't know in advance, so
+        # the DNS-rebinding Host check is off there; a specific address keeps it.
+        wildcard = host in ("0.0.0.0", "::", "")  # nosec B104 - detects a wildcard bind, doesn't bind
+        allowed_hosts = None if wildcard else LOOPBACK_HOSTS | {host}
 
     console.print(f"[bold]PyAudit web UI[/bold] running at [cyan]http://{host}:{port}[/cyan]  (Ctrl+C to stop)")
-    create_app().run(host=host, port=port, debug=debug, threaded=True)
+    create_app(allowed_hosts=allowed_hosts).run(host=host, port=port, debug=debug, threaded=True)
 
 
 if __name__ == "__main__":
