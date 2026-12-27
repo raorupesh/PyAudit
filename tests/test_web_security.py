@@ -1,4 +1,5 @@
 """Security regression tests for the local web UI (Threat Model T-01, T-02, T-06, T-09)."""
+import threading
 import time
 
 import pytest
@@ -147,9 +148,26 @@ def test_local_path_still_honours_coverage_choice(client, fake_audit, tmp_path):
 
 # ----------------------------------------------------- T-06: resource limits
 
-def test_temp_dir_is_removed_after_scan(client, fake_audit):
+def test_temp_dir_is_removed_after_scan(client, fake_audit, monkeypatch):
+    cleaning = threading.Event()
+    resume = threading.Event()
+    remove = web_app.shutil.rmtree
+
+    def paused_cleanup(path, **kwargs):
+        if fake_audit and path == fake_audit[0]["target"]:
+            cleaning.set()
+            resume.wait(5)
+        return remove(path, **kwargs)
+
+    monkeypatch.setattr(web_app.shutil, "rmtree", paused_cleanup)
     response = client.post("/scan", data={"paste_code": "x = 1"})
-    _wait_for_job(client, response.get_json()["job_id"])
+    job_id = response.get_json()["job_id"]
+    try:
+        assert cleaning.wait(5)
+        assert client.get(f"/scan/{job_id}/status").get_json()["status"] == "running"
+    finally:
+        resume.set()
+    assert _wait_for_job(client, job_id)["status"] == "done"
     assert fake_audit[0]["exists_during_scan"] is True
     assert not fake_audit[0]["target"].exists()
 

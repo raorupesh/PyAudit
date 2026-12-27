@@ -210,12 +210,15 @@ def create_app(allowed_hosts: frozenset[str] | None = LOOPBACK_HOSTS) -> Flask:
                 coverage_target=coverage_target,
                 warnings=warnings,
             ))
-            jobs[job_id].update(status="done", stage="done", scan_id=scan_id)
+            outcome = dict(status="done", stage="done", scan_id=scan_id)
         except Exception as e:  # noqa: BLE001 - reported to the browser, not swallowed
-            jobs[job_id].update(status="error", error=str(e))
+            outcome = dict(status="error", error=str(e))
         finally:
             if target.cleanup_dir is not None:
                 shutil.rmtree(target.cleanup_dir, ignore_errors=True)
+        # Polling clients may stop waiting as soon as they see a terminal status.
+        with lock:
+            jobs[job_id].update(outcome)
 
     @app.get("/")
     def index():
