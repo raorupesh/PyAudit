@@ -1,4 +1,6 @@
-# <img src="docs/branding/project-icon.png" width="44" alt=""> PyAudit: Automated Python Code Quality Reporter
+![PyAudit project preview](docs/branding/github-social-preview.png)
+
+# PyAudit: Automated Python Code Quality Reporter
 
 [![CI](https://github.com/raorupesh/PyAudit/actions/workflows/ci.yml/badge.svg)](https://github.com/raorupesh/PyAudit/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
