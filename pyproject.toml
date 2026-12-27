@@ -32,4 +32,4 @@ include = ["pyaudit*"]
 
 [tool.setuptools.package-data]
 "pyaudit.report" = ["templates/*.j2"]
-"pyaudit.web" = ["templates/*.j2"]
+"pyaudit.web" = ["templates/*.j2", "static/*.png"]
